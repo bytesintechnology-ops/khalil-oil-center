@@ -34,6 +34,7 @@ export default function VehicleProfile() {
     )
   }
 
+  const isVinFallback = configId.startsWith('vin-')
   const { decoded, confidence, notes } = profile
   const confClass = confidenceColors[confidence] || confidenceColors.medium
 
@@ -74,7 +75,7 @@ export default function VehicleProfile() {
         )}
       </div>
 
-      <ComponentPicker configId={configId} components={profile.components} />
+      {!isVinFallback && <ComponentPicker configId={configId} components={profile.components} />}
     </div>
   )
 }

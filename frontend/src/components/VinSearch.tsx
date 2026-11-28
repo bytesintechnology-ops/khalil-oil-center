@@ -38,10 +38,12 @@ export default function VinSearch() {
       const result = await decodeVin(v)
       addHistory(v)
       setProfile(result)
-      if (result.configuration_id) {
-        navigate(`/vehicle/${result.configuration_id}`, { state: { profile: result } })
+      const hasVehicleData = result.decoded.make || result.decoded.model || result.decoded.year
+      if (hasVehicleData) {
+        const routeId = result.configuration_id ?? `vin-${v}`
+        navigate(`/vehicle/${routeId}`, { state: { profile: result } })
       } else {
-        setError(result.notes.join(' ') || t('noConfigFound'))
+        setError(t('noConfigFound'))
       }
     } catch (err: unknown) {
       const msg = (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail

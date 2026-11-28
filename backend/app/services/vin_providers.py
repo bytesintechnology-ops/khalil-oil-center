@@ -61,7 +61,10 @@ def parse_nhtsa_result(raw: dict, vin: str) -> tuple[DecodedVehicle, list[str]]:
     error_code = raw.get("ErrorCode", "0")
     error_text = raw.get("ErrorText", "")
 
-    if error_code and error_code != "0":
+    # Only surface notes for codes that indicate a real decode failure.
+    # Codes 1 (check digit) and 8 (no detailed data) still produce usable results.
+    INFORMATIONAL_CODES = {"0", "1", "8", "1,8", "8,1"}
+    if error_code and error_code not in INFORMATIONAL_CODES:
         notes.append(f"NHTSA warning [{error_code}]: {error_text}")
 
     vehicle = DecodedVehicle(
